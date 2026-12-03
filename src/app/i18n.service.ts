@@ -61,8 +61,13 @@ export interface Translations {
     headingLine2: string;
     lead: string;
     phoneLabel: string;
+    whatsappShort: string;
     name: string;
+    namePlaceholder: string;
+    nameError: string;
     email: string;
+    emailPlaceholder: string;
+    emailError: string;
     service: string;
     serviceOptions: string[];
     messageLabel: string;
@@ -156,8 +161,13 @@ const DICT: Record<Lang, Translations> = {
       headingLine2: 'project',
       lead: 'Tell us what you want to build. We reply within one day.',
       phoneLabel: 'Call or WhatsApp',
+      whatsappShort: 'WhatsApp',
       name: 'Name',
+      namePlaceholder: 'Ahmed Hassan',
+      nameError: 'Please enter your name.',
       email: 'Email',
+      emailPlaceholder: 'you@company.com',
+      emailError: 'Please enter a valid email address.',
       service: 'Service',
       serviceOptions: ['Websites & Apps', 'SaaS Products', 'Business Systems', 'UI / UX Design'],
       messageLabel: 'Project',
@@ -249,8 +259,13 @@ const DICT: Record<Lang, Translations> = {
       headingLine2: 'مشروعك',
       lead: 'أخبرنا بما تريد بناءه، وسنرد عليك خلال يوم عمل واحد.',
       phoneLabel: 'اتصل أو تواصل واتساب',
+      whatsappShort: 'واتساب',
       name: 'الاسم',
+      namePlaceholder: 'أحمد حسن',
+      nameError: 'من فضلك اكتب اسمك.',
       email: 'البريد الإلكتروني',
+      emailPlaceholder: 'you@company.com',
+      emailError: 'من فضلك اكتب بريد إلكتروني صحيح.',
       service: 'الخدمة المطلوبة',
       serviceOptions: ['المواقع والتطبيقات', 'منتجات SaaS', 'أنظمة الأعمال', 'تصميم UI / UX'],
       messageLabel: 'تفاصيل المشروع',

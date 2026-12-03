@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { I18nService } from './i18n.service';
 import { RevealDirective } from './reveal.directive';
 
@@ -18,40 +18,89 @@ import { RevealDirective } from './reveal.directive';
 
           <div class="contact-direct" appReveal="200">
             <span class="contact-direct-lbl">{{ i18n.t().contact.phoneLabel }}</span>
-            <a class="contact-phone" href="tel:+201508236313">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
-              </svg>
-              <span dir="ltr">+20 15 08236313</span>
-            </a>
+            <div class="contact-direct-row">
+              <a class="contact-phone" href="tel:+201508236313">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
+                </svg>
+                <span dir="ltr">+20 15 08236313</span>
+              </a>
+              <a
+                class="contact-wa-pill"
+                href="https://wa.me/201508236313"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z" />
+                </svg>
+                <span>{{ i18n.t().contact.whatsappShort }}</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        <form class="form" appReveal="120" (ngSubmit)="submit()" #f="ngForm" novalidate>
+        <form class="form" appReveal="120" (ngSubmit)="submit(f)" #f="ngForm" novalidate>
           <div class="form-row">
-            <div class="field">
+            <div class="field" [class.invalid]="submitted() && (nameCtrl.invalid || !model.name.trim())">
               <label for="n">{{ i18n.t().contact.name }}</label>
-              <input id="n" name="name" type="text" inputmode="text" [placeholder]="i18n.t().contact.name" [(ngModel)]="model.name" required autocomplete="name" />
+              <input
+                id="n"
+                name="name"
+                #nameCtrl="ngModel"
+                type="text"
+                inputmode="text"
+                [placeholder]="i18n.t().contact.namePlaceholder"
+                [(ngModel)]="model.name"
+                required
+                autocomplete="name"
+                [attr.aria-invalid]="submitted() && (nameCtrl.invalid || !model.name.trim()) ? 'true' : null"
+              />
+              @if (submitted() && (nameCtrl.invalid || !model.name.trim())) {
+                <span class="field-err" role="alert">{{ i18n.t().contact.nameError }}</span>
+              }
             </div>
-            <div class="field">
+            <div class="field" [class.invalid]="submitted() && emailCtrl.invalid">
               <label for="e">{{ i18n.t().contact.email }}</label>
-              <input id="e" name="email" type="email" inputmode="email" [placeholder]="i18n.t().contact.email" [(ngModel)]="model.email" required autocomplete="email" />
+              <input
+                id="e"
+                name="email"
+                #emailCtrl="ngModel"
+                type="email"
+                inputmode="email"
+                [placeholder]="i18n.t().contact.emailPlaceholder"
+                [(ngModel)]="model.email"
+                required
+                email
+                autocomplete="email"
+                [attr.aria-invalid]="submitted() && emailCtrl.invalid ? 'true' : null"
+              />
+              @if (submitted() && emailCtrl.invalid) {
+                <span class="field-err" role="alert">{{ i18n.t().contact.emailError }}</span>
+              }
             </div>
           </div>
 
           <div class="field">
-            <label for="s">{{ i18n.t().contact.service }}</label>
-            <select id="s" name="service" [(ngModel)]="model.service">
-              <option value="" disabled>{{ i18n.t().contact.service }}</option>
+            <span class="field-lbl" id="service-lbl">{{ i18n.t().contact.service }}</span>
+            <div class="svc-chips" role="group" aria-labelledby="service-lbl">
               @for (opt of i18n.t().contact.serviceOptions; track $index) {
-                <option [value]="opt">{{ opt }}</option>
+                <button
+                  type="button"
+                  class="svc-chip"
+                  [class.on]="model.service === opt"
+                  [attr.aria-pressed]="model.service === opt"
+                  (click)="toggleService(opt)"
+                >
+                  {{ opt }}
+                </button>
               }
-            </select>
+            </div>
           </div>
 
           <div class="field">
             <label for="m">{{ i18n.t().contact.messageLabel }}</label>
-            <textarea id="m" name="message" rows="4" [placeholder]="i18n.t().contact.messagePlaceholder" [(ngModel)]="model.message"></textarea>
+            <textarea id="m" name="message" rows="3" [placeholder]="i18n.t().contact.messagePlaceholder" [(ngModel)]="model.message"></textarea>
           </div>
 
           <div class="form-actions">
@@ -66,6 +115,19 @@ import { RevealDirective } from './reveal.directive';
 export class Contact {
   i18n = inject(I18nService);
   model = { name: '', email: '', service: '', message: '' };
+  submitted = signal(false);
   sent = signal(false);
-  submit() { this.sent.set(true); }
+
+  toggleService(opt: string) {
+    this.model.service = this.model.service === opt ? '' : opt;
+  }
+
+  submit(form: NgForm) {
+    this.submitted.set(true);
+    if (form.invalid || !this.model.name.trim()) {
+      this.sent.set(false);
+      return;
+    }
+    this.sent.set(true);
+  }
 }

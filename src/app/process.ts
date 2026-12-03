@@ -7,7 +7,7 @@ import { ScrollService } from './scroll.service';
   template: `
     <section class="proc" id="process" #procSec>
       <div class="proc-dots" aria-hidden="true"></div>
-      <div class="proc-stage">
+      <div class="proc-stage" #procStage>
         <div class="wrap proc-head">
           <p class="eyebrow proc-eyebrow"><span class="dash"></span>{{ i18n.t().process.eyebrow }}</p>
           <h2 class="h-lg proc-title">{{ i18n.t().process.heading }}</h2>
@@ -181,17 +181,26 @@ export class Process implements AfterViewInit {
   private destroyRef = inject(DestroyRef);
 
   private procSec = viewChild<ElementRef<HTMLElement>>('procSec');
+  private procStage = viewChild<ElementRef<HTMLElement>>('procStage');
   readonly active = signal(0);
   private ticking = false;
+
+  private isPinned(): boolean {
+    const el = this.procSec()?.nativeElement;
+    const stage = this.procStage()?.nativeElement;
+    if (!el || !stage || this.scroll.reduced) return false;
+    return getComputedStyle(stage).position === 'sticky' && el.offsetHeight > stage.offsetHeight * 1.15;
+  }
 
   ngAfterViewInit() {
     if (typeof window === 'undefined') return;
     const update = () => {
       this.ticking = false;
       const el = this.procSec()?.nativeElement;
-      if (!el || window.innerWidth < 768) return;
+      const stage = this.procStage()?.nativeElement;
+      if (!el || !stage || !this.isPinned()) return;
       const rect = el.getBoundingClientRect();
-      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+      const scrollable = Math.max(1, el.offsetHeight - stage.offsetHeight);
       const progress = Math.max(0, Math.min(0.9999, -rect.top / scrollable));
       const idx = Math.floor(progress * 4);
       if (idx !== this.active()) this.active.set(idx);
@@ -210,11 +219,12 @@ export class Process implements AfterViewInit {
 
   select(i: number) {
     this.active.set(i);
-    if (typeof window === 'undefined' || window.innerWidth < 768) return;
+    if (typeof window === 'undefined' || !this.isPinned()) return;
     const el = this.procSec()?.nativeElement;
-    if (!el) return;
+    const stage = this.procStage()?.nativeElement;
+    if (!el || !stage) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+    const scrollable = Math.max(1, el.offsetHeight - stage.offsetHeight);
     const targetY = top + (i / 4 + 0.04) * scrollable;
     window.scrollTo({ top: targetY, behavior: this.scroll.reduced ? 'auto' : 'smooth' });
   }
